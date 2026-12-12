@@ -1935,27 +1935,33 @@ function parseCSVRows(text) {
 }
 
 function parseHeaderDate(cell) {
-  // Headers look like "HNoise7676-10-10-2026"; only the last three numbers
-  // belong to the date, so ignore any digits embedded in the label itself.
-  const numbers = String(cell || '').split(/[^0-9]+/).filter(Boolean).slice(-3).map(Number);
+  // Headers look like "HNoise7676-10-10-2026";
+  // use only the last three numbers as day, month, year.
+  const numbers = String(cell || '')
+    .split(/[^0-9]+/)
+    .filter(Boolean)
+    .slice(-3)
+    .map(Number);
+
   if (numbers.length < 3) return null;
-  let [a, b, c] = numbers;
-  if (c < 100) c += 2000;
-  if (a > 31 || (a >= 100)) {
-    // Year came first (e.g. 2026-10-10).
-    const year = a < 100 ? a + 2000 : a;
-    a = b; b = c; c = year;
-  }
-  const year = c;
-  let day, month;
-  if (a > 12) { day = a; month = b; }
-  else { month = a; day = b; }
+
+  const [day, month, rawYear] = numbers;
+  const year = rawYear < 100 ? rawYear + 2000 : rawYear;
+
   const date = new Date(year, month - 1, day);
-  if (Number.isNaN(date.getTime())) return null;
-  // Reject wildly out-of-range dates such as day 76 spilling into another month.
-  if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return null;
+
+  // Reject invalid dates instead of allowing rollover into another month.
+  if (
+    date.getFullYear() !== year ||
+    date.getMonth() !== month - 1 ||
+    date.getDate() !== day
+  ) {
+    return null;
+  }
+
   return date.getTime();
 }
+
 
 function parseTagsCSV(text) {
   const rows = parseCSVRows(String(text || ''));
