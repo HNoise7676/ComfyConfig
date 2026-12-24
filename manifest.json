@@ -1,7 +1,7 @@
 {
   "id": "./",
   "name": "Violet's Prompt Writer",
-  "short_name": "Violet Prompt Writer",
+  "short_name": "Prompt Writer",
   "description": "An AI-written, work-in-progress prompt writer with popularity-ranked tag autocomplete, favorites, history and prompt checks.",
   "start_url": "./",
   "scope": "./",
