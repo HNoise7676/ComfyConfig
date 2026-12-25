@@ -1,10 +1,11 @@
 name: Deploy Pages
+
 on:
   push:
     branches: ["main"]
     paths:
-      - 'index.html' # ONLY triggers when index.html changes
-  workflow_dispatch: # Allows manual trigger
+      - "index.html"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -17,15 +18,22 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
       - name: Setup Pages
         uses: actions/configure-pages@v4
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: '.' # Uploads the root directory
+          name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+          path: "."
+
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
